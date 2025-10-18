@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Countries & Capitals Quiz</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #4b79a1; /* page background color */
+      background: linear-gradient(to right, #4b79a1, #283e51);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+    }
+
+    .quiz-container {
+      background: #ffffff22; /* semi-transparent white */
+      padding: 30px 40px;
+      border-radius: 15px;
+      width: 400px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    }
+
+    h1, h2 {
+      margin-bottom: 20px;
+    }
+
+    .option {
+      background: rgba(255,255,255,0.2);
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .option:hover {
+      background: rgba(255,255,255,0.4);
+    }
+
+    button {
+      background: white;
+      color: #283e51;
+      border: none;
+      padding: 10px 20px;
+      margin-top: 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #f0f0f0;
+    }
+
+    input {
+      padding: 10px;
+      width: 80%;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: rgba(255,255,255,0.2);
+      margin: 6px 0;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="quiz-container" id="login-screen">
+  <h1>Welcome to Quiz</h1>
+  <input type="text" id="username" placeholder="Enter your name">
+  <button id="start-btn">Start Quiz</button>
+</div>
+
+<div class="quiz-container" id="quiz-screen" style="display:none;">
+  <h2 id="question"></h2>
+  <div id="options"></div>
+  <button id="next-btn">Next</button>
+  <p id="score"></p>
+</div>
+
+<div class="quiz-container" id="leaderboard-screen" style="display:none;">
+  <h2>Leaderboard</h2>
+  <ul id="leaderboard-list"></ul>
+  <button id="restart-btn">Play Again</button>
+</div>
+
+<script>
+const questions = [
+  { question: "What is the capital of India?", options: ["Delhi","Mumbai","Chennai","Kolkata"], answer: "Delhi" },
+  { question: "What is the capital of France?", options: ["Paris","Lyon","Marseille","Nice"], answer: "Paris" },
+  { question: "What is the capital of Japan?", options: ["Osaka","Tokyo","Kyoto","Nagoya"], answer: "Tokyo" },
+  { question: "What is the capital of Australia?", options: ["Sydney","Melbourne","Canberra","Brisbane"], answer: "Canberra" },
+  { question: "What is the capital of Canada?", options: ["Toronto","Ottawa","Vancouver","Montreal"], answer: "Ottawa" },
+  { question: "What is the capital of Brazil?", options: ["Rio de Janeiro","Brasilia","Sao Paulo","Salvador"], answer: "Brasilia" },
+  { question: "What is the capital of Russia?", options: ["Moscow","St. Petersburg","Kazan","Novosibirsk"], answer: "Moscow" },
+  { question: "What is the capital of China?", options: ["Beijing","Shanghai","Guangzhou","Shenzhen"], answer: "Beijing" },
+  { question: "What is the capital of Germany?", options: ["Munich","Berlin","Frankfurt","Hamburg"], answer: "Berlin" },
+  { question: "What is the capital of Italy?", options: ["Rome","Milan","Venice","Naples"], answer: "Rome" },
+  { question: "What is the capital of Egypt?", options: ["Cairo","Alexandria","Giza","Luxor"], answer: "Cairo" },
+  { question: "What is the capital of South Africa?", options: ["Johannesburg","Cape Town","Pretoria","Durban"], answer: "Pretoria" },
+  { question: "What is the capital of Mexico?", options: ["Guadalajara","Mexico City","Cancun","Monterrey"], answer: "Mexico City" },
+  { question: "What is the capital of Argentina?", options: ["Buenos Aires","Cordoba","Rosario","Mendoza"], answer: "Buenos Aires" },
+  { question: "What is the capital of Spain?", options: ["Madrid","Barcelona","Seville","Valencia"], answer: "Madrid" },
+  { question: "What is the capital of Turkey?", options: ["Istanbul","Ankara","Izmir","Bursa"], answer: "Ankara" },
+  { question: "What is the capital of Thailand?", options: ["Bangkok","Phuket","Chiang Mai","Pattaya"], answer: "Bangkok" },
+  { question: "What is the capital of Norway?", options: ["Oslo","Bergen","Trondheim","Stavanger"], answer: "Oslo" },
+  { question: "What is the capital of Kenya?", options: ["Nairobi","Mombasa","Kisumu","Nakuru"], answer: "Nairobi" },
+  { question: "What is the capital of Saudi Arabia?", options: ["Riyadh","Jeddah","Mecca","Medina"], answer: "Riyadh" }
+];
+
+let current = 0;
+let score = 0;
+let playerName = "";
+
+const loginScreen = document.getElementById("login-screen");
+const quizScreen = document.getElementById("quiz-screen");
+const leaderboardScreen = document.getElementById("leaderboard-screen");
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const scoreEl = document.getElementById("score");
+const leaderboardList = document.getElementById("leaderboard-list");
+
+document.getElementById("start-btn").onclick = startQuiz;
+document.getElementById("next-btn").onclick = nextQuestion;
+document.getElementById("restart-btn").onclick = restartQuiz;
+
+function startQuiz() {
+  const nameInput = document.getElementById("username").value.trim();
+  if (!nameInput) { alert("Enter your name!"); return; }
+  playerName = nameInput;
+  loginScreen.style.display = "none";
+  quizScreen.style.display = "block";
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = questions[current];
+  questionEl.textContent = q.question;
+  optionsEl.innerHTML = "";
+  scoreEl.textContent = `Score: ${score}`;
+  q.options.forEach(opt => {
+    const div = document.createElement("div");
+    div.classList.add("option");
+    div.textContent = opt;
+    div.onclick = () => checkAnswer(opt);
+    optionsEl.appendChild(div);
+  });
+}
+
+function checkAnswer(selected) {
+  if (selected === questions[current].answer) score += 10;
+  current++;
+  if (current < questions.length) loadQuestion();
+  else showLeaderboard();
+}
+
+function nextQuestion() {
+  if (current < questions.length) loadQuestion();
+  else showLeaderboard();
+}
+
+function showLeaderboard() {
+  quizScreen.style.display = "none";
+  leaderboardScreen.style.display = "block";
+
+  const leaderboard = JSON.parse(localStorage.getItem("leaderboard") || "[]");
+  leaderboard.push({ name: playerName, score });
+  leaderboard.sort((a,b)=>b.score-a.score);
+  localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+
+  leaderboardList.innerHTML = "";
+  leaderboard.forEach((entry, idx)=>{
+    const li = document.createElement("li");
+    li.textContent = `${idx+1}. ${entry.name} - ${entry.score}`;
+    leaderboardList.appendChild(li);
+  });
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  leaderboardScreen.style.display = "none";
+  loginScreen.style.display = "block";
+}
+</script>
+
+</body>
+</html>
